@@ -1124,6 +1124,11 @@ function mustAuth(req, res, next){
     return res.status(401).json({ error:'unauthorized' });
   }
 }
+// BlindSpot is additive and uses DiDE's established authentication middleware.
+app.use('/api/blindspot', require('./blindspot/router')({
+  store: new (require('./blindspot/store').PgStore)(pool), auth: requireAuth
+}));
+
 function mustSupervisor(req,res,next){
   if(!req.user || !['supervisor','admin'].includes(req.user.role)) {
     return res.status(403).json({ error:'forbidden' });
